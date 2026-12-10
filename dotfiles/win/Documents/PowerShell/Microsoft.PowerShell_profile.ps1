@@ -46,7 +46,9 @@ if (-not $env:T3CODE_PROJECT_ROOT) {
     }
 }
 
-$ChocolateyProfile = "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1"
-if (Test-Path($ChocolateyProfile)) {
-  Import-Module "$ChocolateyProfile"
+# The Chocolatey profile only adds refreshenv and choco tab completion, and takes up to 1.5 s to import, so it
+# loads the first time refreshenv runs.
+function refreshenv {
+    Import-Module "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1"
+    Update-SessionEnvironment
 }
