@@ -18,6 +18,7 @@ bun run install
 
 - Install dotfiles with symlinks: `bun run install`
 - Preview install changes: `bun run dry-run`
+- List current symlinks: `bun run list`
 
 ## Layout
 

@@ -3,6 +3,7 @@
     "dry-run": "bun install.ts --dry-run",
     "install": "bun install.ts",
     "lint": "oxlint --ignore-path .prettierignore",
+    "list": "bun list.ts",
     "format": "prettier --write \"**/*.ts\"",
     "typecheck": "tsc --noEmit",
     "tidy": "bun run lint && bun run format && bun run typecheck"
