@@ -1,0 +1,9 @@
+git:
+  pagers:
+    - ignoreWhitespace: "change" # or `true`
+  pull:
+    mode: "rebase"
+gui:
+  showRandomTip: true
+os:
+  editPreset: nvim
