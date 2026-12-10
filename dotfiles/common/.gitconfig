@@ -3,7 +3,7 @@
     email = me@adammansfield.com
 [core]
     autocrlf = input
-    editor = vim
+    editor = nvim
     excludesfile = ~/.gitglobalignore
     filemode = false
 [color]
