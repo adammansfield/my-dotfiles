@@ -1,0 +1,3 @@
+# Uncomment for IPv6 (WSL to mirror network to use IPv6 if host has it)
+#[wsl2]
+#networkingMode=mirrored
