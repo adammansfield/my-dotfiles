@@ -68,3 +68,8 @@ case ":$PATH:" in
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 # pnpm end
+
+# Vite+ bin (https://viteplus.dev)
+if [ -f "${HOME}/.vite-plus/env" ]; then
+  source "${HOME}/.vite-plus/env"
+fi

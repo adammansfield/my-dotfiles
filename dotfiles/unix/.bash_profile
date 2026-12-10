@@ -22,3 +22,8 @@ fi
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
+
+# Vite+ bin (https://viteplus.dev)
+if [ -f "${HOME}/.vite-plus/env" ]; then
+  source "${HOME}/.vite-plus/env"
+fi
