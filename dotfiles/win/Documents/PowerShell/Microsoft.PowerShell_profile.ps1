@@ -1,5 +1,3 @@
-Import-Module posh-git
-
 Function GitAdd { & git add $args }
 Function GitBranch { & git branch $args }
 Function GitCommit { & git commit $args }
@@ -31,6 +29,21 @@ Set-Alias gs GitStatus -Scope Private
 $privateProfile = Join-Path $PSScriptRoot "Microsoft.PowerShell_profile_private.ps1"
 if (Test-Path $privateProfile) {
     . $privateProfile
+}
+
+# Importing posh-git and drawing its first prompt take 2 to 5 s, so it loads once the shell is idle at its first
+# prompt, which is plain until posh-git redraws it. T3 Code terminals, which set T3CODE_PROJECT_ROOT as the
+# private profile also checks, skip it: one of them runs each new worktree's setup script.
+if (-not $env:T3CODE_PROJECT_ROOT) {
+    $null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -MaxTriggerCount 1 -Action {
+        Import-Module posh-git -Global
+        try {
+            [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+        }
+        catch {
+            # Not at an interactive prompt, so there is nothing to redraw.
+        }
+    }
 }
 
 $ChocolateyProfile = "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1"
