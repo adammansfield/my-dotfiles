@@ -1,6 +1,6 @@
-import type { Dirent } from "node:fs";
+import type {} from "node:fs";
 
-const fs: typeof import("node:fs/promises") = require("node:fs/promises");
+const childProcess: typeof import("node:child_process") = require("node:child_process");
 const fsSync: typeof import("node:fs") = require("node:fs");
 const os: typeof import("node:os") = require("node:os");
 const path: typeof import("node:path") = require("node:path");
@@ -75,37 +75,33 @@ function getSourceMappings(runtimePlatform: RuntimePlatform): SourceMapping[] {
   return mappings;
 }
 
-async function listFiles(sourceRoot: string): Promise<string[]> {
-  let entries: Dirent[];
+// Lists only the files git tracks, so untracked and ignored files under
+// dotfiles/ are never linked over the files in the home directory.
+function listTrackedFiles(sourceRoot: string): string[] {
+  const pathspec = path
+    .relative(repoRoot, sourceRoot)
+    .split(path.sep)
+    .join("/");
+  let output: string;
 
   try {
-    entries = await fs.readdir(sourceRoot, { withFileTypes: true });
+    output = childProcess.execFileSync(
+      "git",
+      ["ls-files", "-z", "--", pathspec],
+      { cwd: repoRoot, encoding: "utf8" },
+    );
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return [];
+      throw new Error("git is required to list the tracked dotfiles.");
     }
 
     throw error;
   }
 
-  entries.sort((left, right) => left.name.localeCompare(right.name));
-
-  const files: string[] = [];
-
-  for (const entry of entries) {
-    const entryPath = path.join(sourceRoot, entry.name);
-
-    if (entry.isDirectory()) {
-      files.push(...(await listFiles(entryPath)));
-      continue;
-    }
-
-    if (entry.isFile()) {
-      files.push(entryPath);
-    }
-  }
-
-  return files;
+  return output
+    .split("\0")
+    .filter((relativePath) => relativePath.length > 0)
+    .map((relativePath) => path.join(repoRoot, relativePath));
 }
 
 async function getLinkSpecs(
@@ -114,7 +110,7 @@ async function getLinkSpecs(
   const linkSpecs: LinkSpec[] = [];
 
   for (const mapping of getSourceMappings(runtimePlatform)) {
-    const sourcePaths = await listFiles(mapping.sourceRoot);
+    const sourcePaths = listTrackedFiles(mapping.sourceRoot);
 
     for (const sourcePath of sourcePaths) {
       const relativePath = path.relative(mapping.sourceRoot, sourcePath);
