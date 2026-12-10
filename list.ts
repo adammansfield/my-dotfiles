@@ -115,6 +115,32 @@ function describeConflict(stats: Stats): string {
   return "conflict: existing path";
 }
 
+async function realpathOrNull(targetPath: string): Promise<string | null> {
+  try {
+    return await fs.realpath(targetPath);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return null;
+    }
+
+    throw error;
+  }
+}
+
+// A link can reach the repo through a junction or another symlink, such as
+// C:\my-dotfiles or /mnt/c/my-dotfiles, so it also counts as installed when it
+// resolves to the same file as the expected target.
+async function resolvesToSameFile(
+  destinationPath: string,
+  expectedTargetPath: string,
+): Promise<boolean> {
+  const actualRealPath = await realpathOrNull(destinationPath);
+  return (
+    actualRealPath !== null &&
+    actualRealPath === (await realpathOrNull(expectedTargetPath))
+  );
+}
+
 async function getLinkStatus(
   linkSpec: LinkSpec,
   runtimePlatform: RuntimePlatform,
@@ -151,7 +177,13 @@ async function getLinkStatus(
     runtimePlatform,
   );
 
-  if (normalizedActualTarget === normalizedExpectedTarget) {
+  if (
+    normalizedActualTarget === normalizedExpectedTarget ||
+    (await resolvesToSameFile(
+      linkSpec.destinationPath,
+      linkSpec.expectedTargetPath,
+    ))
+  ) {
     return {
       destinationPath: linkSpec.destinationPath,
       expectedTargetPath: linkSpec.expectedTargetPath,
