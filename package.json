@@ -1,0 +1,17 @@
+{
+  "scripts": {
+    "dry-run": "bun install.ts --dry-run",
+    "install": "bun install.ts",
+    "lint": "oxlint --ignore-path .prettierignore",
+    "format": "prettier --write \"**/*.ts\"",
+    "typecheck": "tsc --noEmit",
+    "tidy": "bun run lint && bun run format && bun run typecheck"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.10",
+    "@types/node": "^24.5.2",
+    "oxlint": "^1.53.0",
+    "prettier": "^3.8.1",
+    "typescript": "^5.9.3"
+  }
+}
